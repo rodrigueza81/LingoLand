@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { supabase } from './lib/supabase';
+import { PetProvider } from './context/PetContext';
 import Auth from './components/Auth';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
@@ -28,7 +29,6 @@ function App() {
         setSession(null);
       } else if (event === 'SIGNED_IN' || event === 'INITIAL_SESSION') {
         setSession(session);
-        // Redirect to dashboard if we have a session (unless explicitly signing in which goes to profile)
         if (event === 'SIGNED_IN') {
           setView('profile');
         } else if (event === 'INITIAL_SESSION' && session) {
@@ -74,40 +74,42 @@ function App() {
   };
 
   return (
-    <div className="appContainer">
-      {view !== 'auth' && (
-        <Navbar
-          onStart={handleStart}
-          onHome={handleHome}
-          onProfile={handleProfile}
-          onAdventures={handleAdventures}
-          onLogout={handleLogout}
-          session={session}
-        />
-      )}
-      <main>
-        {view === 'landing' ? (
-          <>
-            <Hero onStart={handleStart} onAdventures={handleAdventures} session={session} />
-            <LevelPreview />
-            <Footer />
-          </>
-        ) : view === 'auth' ? (
-          <div className="min-h-screen pt-32 flex items-center justify-center bg-gradient-to-b from-blue-50 to-white">
-            <Auth />
-          </div>
-        ) : view === 'profile' ? (
-          <Profile session={session} onLogout={handleLogout} />
-        ) : view === 'adventures' ? (
-          <Adventures onStart={handleStart} />
-        ) : view === 'minigames' ? (
-          <MiniGamesHub onBack={() => setView('dashboard')} />
-        ) : (
-          <Dashboard onMinigames={() => setView('minigames')} />
+    <PetProvider>
+      <div className="appContainer">
+        {view !== 'auth' && (
+          <Navbar
+            onStart={handleStart}
+            onHome={handleHome}
+            onProfile={handleProfile}
+            onAdventures={handleAdventures}
+            onLogout={handleLogout}
+            session={session}
+          />
         )}
-      </main>
-    </div>
-  )
+        <main>
+          {view === 'landing' ? (
+            <>
+              <Hero onStart={handleStart} onAdventures={handleAdventures} session={session} />
+              <LevelPreview />
+              <Footer />
+            </>
+          ) : view === 'auth' ? (
+            <div className="min-h-screen pt-32 flex items-center justify-center bg-gradient-to-b from-blue-50 to-white">
+              <Auth />
+            </div>
+          ) : view === 'profile' ? (
+            <Profile session={session} onLogout={handleLogout} />
+          ) : view === 'adventures' ? (
+            <Adventures onStart={handleStart} />
+          ) : view === 'minigames' ? (
+            <MiniGamesHub onBack={() => setView('dashboard')} />
+          ) : (
+            <Dashboard onMinigames={() => setView('minigames')} />
+          )}
+        </main>
+      </div>
+    </PetProvider>
+  );
 }
 
-export default App
+export default App;
